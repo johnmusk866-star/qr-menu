@@ -1,0 +1,81 @@
+{% load static %}
+<!DOCTYPE html>
+<html lang="en" class="h-full">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>{{ restaurant.name }} — Menu</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+</head>
+<body class="min-h-full bg-slate-50 font-sans text-slate-800 antialiased">
+  <!-- Header -->
+  <header class="bg-white shadow-sm">
+    <div class="mx-auto max-w-2xl px-4 py-8 text-center">
+      {% if restaurant.logo %}
+      <img src="{{ restaurant.logo.url }}" alt="{{ restaurant.name }}" class="mx-auto h-24 w-24 rounded-2xl object-cover shadow-md">
+      {% else %}
+      <div class="mx-auto flex h-24 w-24 items-center justify-center rounded-2xl bg-emerald-600 text-3xl font-bold text-white shadow-md">{{ restaurant.name|slice:":1" }}</div>
+      {% endif %}
+      <h1 class="mt-4 text-2xl font-bold text-slate-900">{{ restaurant.name }}</h1>
+      {% if restaurant.description %}
+      <p class="mt-2 text-sm leading-relaxed text-slate-600">{{ restaurant.description }}</p>
+      {% endif %}
+      {% if restaurant.phone or restaurant.address %}
+      <div class="mt-4 flex flex-wrap items-center justify-center gap-x-4 gap-y-1 text-xs text-slate-500">
+        {% if restaurant.phone %}<a href="tel:{{ restaurant.phone }}" class="hover:text-emerald-700 transition">{{ restaurant.phone }}</a>{% endif %}
+        {% if restaurant.address %}<span>{{ restaurant.address }}</span>{% endif %}
+      </div>
+      {% endif %}
+    </div>
+  </header>
+
+  <!-- Category navigation -->
+  <nav class="sticky top-0 z-10 bg-white/95 shadow-sm backdrop-blur">
+    <div class="mx-auto max-w-2xl overflow-x-auto px-4 py-3">
+      <div class="flex gap-2" style="scrollbar-width: none;">
+        <a href="?#" class="whitespace-nowrap rounded-full px-4 py-1.5 text-sm font-medium transition {% if not active_category %}bg-emerald-600 text-white{% else %}bg-slate-100 text-slate-600 hover:bg-slate-200{% endif %}">All</a>
+        {% for category in categories %}
+        <a href="?category={{ category.pk }}" class="whitespace-nowrap rounded-full px-4 py-1.5 text-sm font-medium transition {% if active_category == category.pk|stringformat:'s' %}bg-emerald-600 text-white{% else %}bg-slate-100 text-slate-600 hover:bg-slate-200{% endif %}">{{ category.name }}</a>
+        {% endfor %}
+      </div>
+    </div>
+  </nav>
+
+  <!-- Menu items -->
+  <main class="mx-auto max-w-2xl px-4 py-6 pb-16">
+    {% if items %}
+    <div class="space-y-4">
+      {% for item in items %}
+      <article class="flex gap-4 rounded-2xl bg-white p-4 shadow-sm">
+        {% if item.image %}
+        <img src="{{ item.image.url }}" alt="{{ item.name }}" loading="lazy" class="h-20 w-20 flex-shrink-0 rounded-xl object-cover sm:h-24 sm:w-24">
+        {% endif %}
+        <div class="min-w-0 flex-1">
+          <div class="flex items-baseline justify-between gap-3">
+            <h2 class="text-base font-semibold text-slate-900">{{ item.name }}</h2>
+            <span class="flex-shrink-0 text-base font-bold text-emerald-700">{{ item.price }}</span>
+          </div>
+          {% if item.description %}
+          <p class="mt-1 text-sm leading-relaxed text-slate-500">{{ item.description }}</p>
+          {% endif %}
+          {% if item.category %}
+          <span class="mt-2 inline-block rounded-full bg-emerald-50 px-2.5 py-0.5 text-xs font-medium text-emerald-700">{{ item.category.name }}</span>
+          {% endif %}
+        </div>
+      </article>
+      {% endfor %}
+    </div>
+    {% else %}
+    <div class="py-16 text-center">
+      <p class="text-sm text-slate-500">No items available{% if active_category %} in this category{% endif %}. Please check back soon.</p>
+    </div>
+    {% endif %}
+  </main>
+
+  <footer class="border-t border-slate-200 bg-white py-6 text-center text-xs text-slate-400">
+    {{ restaurant.name }} &middot; {% if restaurant.phone %}{{ restaurant.phone }}{% endif %}
+  </footer>
+</body>
+</html>
